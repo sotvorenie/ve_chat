@@ -26,7 +26,7 @@ const chats = [
 
   <Transition name="fade">
     <div v-if="isMenuOpen"
-         class="fixed inset-0 z-30 bg-black/40 md:hidden"
+         class="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm md:hidden"
          @click="isMenuOpen = false"
     />
   </Transition>

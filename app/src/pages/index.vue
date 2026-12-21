@@ -53,12 +53,11 @@ function sendMessage() {
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <button
-            v-for="item in suggestions"
-            :key="item.title"
-            class="group rounded-2xl border border-light/50 bg-dark-5 p-4 text-left !transition duration-200 hover:-translate-y-1 hover:bg-light/40 hover:border-accent/40 hover:shadow-lg hover:shadow-accent/20"
-            @click="message = item.title"
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <button v-for="item in suggestions"
+                :key="item.title"
+                class="group rounded-2xl border border-light/50 bg-dark-5 p-4 text-left !transition duration-200 hover:-translate-y-1 hover:bg-light/40 hover:border-accent/40 hover:shadow-lg hover:shadow-accent/20"
+                @click="message = item.title"
         >
           <span class="mb-4 flex size-9 items-center justify-center rounded-xl bg-dark-15 transition group-hover:bg-accent/10 group-hover:text-accent">
             <component :is="item.icon" :size="18" />
