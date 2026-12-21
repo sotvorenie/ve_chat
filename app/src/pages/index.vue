@@ -60,7 +60,7 @@ function sendMessage() {
                 @click="message = item.title"
         >
           <span class="mb-4 flex size-9 items-center justify-center rounded-xl bg-dark-15 transition group-hover:bg-accent/10 group-hover:text-accent">
-            <component :is="item.icon" :size="18" />
+            <Component :is="item.icon" :size="18" />
           </span>
 
           <span class="text-sm font-semibold">
