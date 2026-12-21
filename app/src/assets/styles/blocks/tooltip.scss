@@ -1,0 +1,77 @@
+@use '../helpers' as *;
+
+.tooltip {
+
+  @mixin tooltip-visible {
+    .tooltip__content {
+      opacity: 1;
+
+      &.top {
+        transform: translate(-50%, 0);
+      }
+      &.top-right {
+        transform: translate(0, 0);
+      }
+      &.left, &.right {
+        transform: translate(0, -50%);
+      }
+      &.bottom-right {
+        transform: translate(0, 0);
+      }
+    }
+  }
+
+  &.has-hover {
+    @include hover {
+      @include tooltip-visible();
+    }
+  }
+
+  &.is-active {
+    @include tooltip-visible();
+  }
+
+  &.has-delay {
+
+    @include hover() {
+      .tooltip__content {
+        transition-delay: 1s;
+      }
+    }
+  }
+
+  &__content {
+
+    &.top {
+      @include abs-x;
+
+      bottom: calc(100% + #{rem(10)});
+      transform: translate(-50%, 10px);
+    }
+    &.top-right {
+      @include abs-x;
+
+      bottom: calc(100% + #{rem(10)});
+      left: calc(100% + #{rem(10)});
+      transform: translate(-10px, 10px);
+    }
+    &.left {
+      @include abs-y;
+
+      right: calc(100% + #{rem(10)});
+      transform: translate(10px, -50%);
+    }
+    &.right {
+      @include abs-y;
+
+      left: calc(100% + #{rem(10)});
+      transform: translate(-10px, -50%);
+    }
+    &.bottom-right {
+      @include abs-y;
+      left: 0;
+      top: calc(100% + #{rem(10)});
+      transform: translate(0, -10px);
+    }
+  }
+}

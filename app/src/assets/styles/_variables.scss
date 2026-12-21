@@ -1,0 +1,20 @@
+@use 'helpers' as *;
+
+:root {
+  --light: #FFFFFF;
+
+  --dark: #000000;
+  --dark-alt: #141414;
+  --dark-15: #262626;
+  --dark-5: #555555;
+
+  --accent: #fe7971;
+
+  --font-family-base: 'Montserrat';
+
+  --radius-regular: #{rem(8)};
+  --radius-medium: #{rem(12)};
+  --radius-big: #{rem(18)};
+
+  --transition-duration: 0.2s;
+}
