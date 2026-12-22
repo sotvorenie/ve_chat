@@ -56,7 +56,7 @@ const handleFiles = (fileList: FileList | null) => {
       ? [...files.value, ...newFiles]
       : [newFiles[newFiles.length - 1]]
 
-  updateFiles(updated)
+  updateFiles(updated as File[])
 }
 
 const onDrop = (e: DragEvent) => {

@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import {inject, type Ref} from "vue";
 import {
   ChevronDown,
   PanelLeftClose, PanelLeftOpen,
   UserRound,
 } from "lucide-vue-next";
 
-const isMenuOpen = defineModel<Boolean>('isMenuOpen')
+const isMenuOpen = inject<Ref<boolean>>('isMenuOpen')
 </script>
 
 <template>

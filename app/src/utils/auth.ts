@@ -1,6 +1,6 @@
 import type {UserWithToken} from "@/types/user.ts";
 
-import {AuthService} from "@api/auth/authService.ts";
+import {AuthService} from "@api/auth/AuthService.ts";
 
 import useUserStore from "@store/useUserStore.ts";
 

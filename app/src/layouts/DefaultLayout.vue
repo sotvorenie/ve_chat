@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import {ref} from "vue";
+import {provide, ref} from "vue";
 
-import AppSidebar from "@/components/layout/AppSidebar.vue";
+import AppSidebar from "@/components/layout/sidebar/AppSidebar.vue";
 import AppHeader from "@/components/layout/AppHeader.vue";
 
 const isMenuOpen = ref(true)
+provide("isMenuOpen", isMenuOpen)
 </script>
 
 <template>
@@ -14,13 +15,13 @@ const isMenuOpen = ref(true)
         isMenuOpen ? 'md:grid-cols-[280px_1fr]' : 'md:grid-cols-[0px_1fr]',
     ]"
   >
-    <AppSidebar v-model:is-menu-open="isMenuOpen"/>
+    <AppSidebar/>
 
     <div class="relative flex flex-col grow overflow-y-auto scrollbar-thin">
-      <AppHeader v-model:is-menu-open="isMenuOpen"/>
+      <AppHeader/>
 
       <main class="p-7 lg:p-8 grow flex flex-col gap-4 w-full max-w-[900px] mx-auto">
-        <RouterView/>
+        <slot/>
       </main>
     </div>
   </div>

@@ -21,13 +21,12 @@ export default defineConfig({
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url)),
             '@api': fileURLToPath(new URL('./src/api', import.meta.url)),
-            '@icons': fileURLToPath(new URL('./src/components/icons', import.meta.url)),
+            '@components': fileURLToPath(new URL('./src/components', import.meta.url)),
             '@composables': fileURLToPath(new URL('./src/composables', import.meta.url)),
+            '@constants': fileURLToPath(new URL('./src/constants', import.meta.url)),
             '@data': fileURLToPath(new URL('./src/data', import.meta.url)),
             '@store': fileURLToPath(new URL('./src/stores', import.meta.url)),
             '@utils': fileURLToPath(new URL('./src/utils', import.meta.url)),
-            '@components': fileURLToPath(new URL('./src/components/block', import.meta.url)),
-            '@ui': fileURLToPath(new URL('./src/components/ui', import.meta.url)),
         }
     }
 })

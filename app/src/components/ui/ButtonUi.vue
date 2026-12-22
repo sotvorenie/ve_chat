@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import Icon from "@ui/Icon.vue";
-
-import LoadingIcon from "@/components/icons/LoadingIcon.vue";
+import {LoaderCircle} from "lucide-vue-next";
 
 withDefaults(
     defineProps<{
@@ -32,12 +30,7 @@ withDefaults(
     </Transition>
 
     <Transition name="fade">
-      <Icon v-if="isLoading"
-            :name="LoadingIcon"
-            :size="30"
-            :laptop-size="24"
-            class="abs-center"
-      />
+      <LoaderCircle v-if="isLoading" :size="30" class="abs-center"/>
     </Transition>
   </button>
 

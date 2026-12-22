@@ -1,14 +1,9 @@
 <script setup lang="ts">
-withDefaults(
-    defineProps<{
-      title: string
-      visibleCounter?: boolean
-      maxLength?: number
-    }>(), {
-      visibleCounter: true,
-      maxLength: 20,
-    }
-)
+defineProps<{
+  title?: string
+  visibleCounter?: boolean
+  maxLength?: number
+}>()
 
 defineOptions({
   inheritAttrs: false
@@ -19,12 +14,12 @@ const value = defineModel<string>()
 
 <template>
 
-  <label class="input relative block">
-    <span class="absolute text-[0.9em] bg-dark-15 leading-none -top-2 left-2.5 px-1">
+  <label class="relative block">
+    <span v-if="title" class="absolute text-[0.9em] bg-dark-15 leading-none -top-2 left-2.5 px-1">
       {{title}}
     </span>
 
-    <input class="w-full bg-dark-15 rounded-regular border border-current p-2.5 focus:border-accent hover:border-accent"
+    <input class="w-full bg-dark-15 rounded-regular border border-current p-2.5 focus:border-accent hover:border-accent focus:outline-none focus:ring-0"
            v-model="value"
            v-bind="$attrs"
            :maxlength="maxLength"

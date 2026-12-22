@@ -10,13 +10,12 @@
     "paths": {
       "@/*": ["src/*"],
       "@api/*": ["src/api/*"],
-      "@icons/*": ["src/components/icons/*"],
+      "@components/*": ["src/components/*"],
       "@composables/*": ["src/composables/*"],
+      "@constants/*": ["src/constants/*"],
       "@data/*": ["src/data/*"],
       "@store/*": ["src/stores/*"],
       "@utils/*": ["src/utils/*"],
-      "@components/*": ["src/components/block/*"],
-      "@ui/*": ["src/components/ui/*"]
     },
 
     // `vue-tsc --build` produces a .tsbuildinfo file for incremental type-checking.
