@@ -1,21 +1,24 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { routes } from 'vue-router/auto-routes'
 import useUserStore from "@store/useUserStore.ts";
+import {getMe} from "@utils/auth.ts";
 
 const router = createRouter({
     history: createWebHistory(),
     routes,
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
     const userStore = useUserStore()
 
-    if (to.meta.requiresAuth && !userStore.isLogged) {
-        return '/login'
-    }
+    if (!userStore.isLogged) await getMe()
 
     if (to.meta.guestOnly && userStore.isLogged) {
         return '/'
+    }
+
+    if (!userStore.isLogged || userStore.user.id < 0) {
+        return { path: '/auth', query: { redirect: to.fullPath } }
     }
 })
 

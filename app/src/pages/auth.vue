@@ -11,12 +11,12 @@ import { AuthService } from "@api/auth/AuthService.ts";
 
 import {useAbortableRequest} from "@composables/useAbortableRequest.ts";
 import {logIn} from "@utils/auth.ts";
+import {onBlur, onInput, onSubmit} from "@utils/formValidate.ts";
 
 import InputUi from "@components/ui/InputUi.vue";
 import ButtonUi from "@components/ui/ButtonUi.vue";
 
 import useMessageStore from "@store/useMessageStore.ts";
-import {onBlur, onInput, onSubmit} from "@utils/formValidate.ts";
 const messageStore = useMessageStore()
 
 definePage({
@@ -64,7 +64,7 @@ const handleSubmit = async (e: Event) => {
     void success(response)
   } catch (err: unknown) {
     if (isCanceledErr(err)) return
-    console.error(getErrMessage(err))
+    messageStore.show(getErrMessage(err))
   } finally {
     if (isCurrent(signal)) {
       isLoading.value = false

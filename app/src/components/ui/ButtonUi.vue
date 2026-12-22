@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {LoaderCircle} from "lucide-vue-next";
+import Loading from "@components/ui/Loading.vue";
 
 withDefaults(
     defineProps<{
@@ -25,12 +25,10 @@ withDefaults(
           :disabled="isLoading || isDisabled"
           :type="isSubmit ? 'submit' : 'button'"
   >
-    <Transition name="fade">
-      <span v-if="!isLoading" class="transition-opacity"><slot/></span>
-    </Transition>
+    <span :class="['transition-opacity', isLoading && 'opacity-0']"><slot/></span>
 
     <Transition name="fade">
-      <LoaderCircle v-if="isLoading" :size="30" class="abs-center"/>
+      <Loading v-if="isLoading" :size="30" class="abs-center"/>
     </Transition>
   </button>
 

@@ -36,6 +36,6 @@ export const getMe = async (): Promise<void> => {
         const data: UserWithToken = await AuthService.getMe()
         if (data.token) logIn(data)
     } catch {
-        userStore.isLogged = false
+        userStore.clear()
     }
 }

@@ -7,13 +7,9 @@ import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
 import App from '@/App.vue'
 import router from './router'
 
-import {getMe} from "@utils/auth.ts";
-
 const app = createApp(App);
-app.use(router)
 app.use(createPinia());
+app.use(router)
 app.use(autoAnimatePlugin);
-
-await getMe()
 
 app.mount("#app");
