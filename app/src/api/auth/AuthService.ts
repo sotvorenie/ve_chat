@@ -5,9 +5,9 @@ import {apiGet, apiPost} from "@/api";
 export const AuthService = {
     auth(
         payload: {
-            login: string,
-            password: string,
-            signal?: AbortSignal,
+            login: string
+            password: string
+            signal?: AbortSignal
         }
     ): Promise<UserWithToken> {
         const {login, password, signal} = payload
@@ -20,10 +20,10 @@ export const AuthService = {
 
     registration(
         payload: {
-            login: string,
-            password: string,
-            name: string,
-            signal?: AbortSignal,
+            login: string
+            password: string
+            name: string
+            signal?: AbortSignal
         }
     ): Promise<UserWithToken> {
         const {login, password, name, signal} = payload
@@ -37,5 +37,9 @@ export const AuthService = {
 
     getMe(): Promise<UserWithToken> {
         return apiGet('/auth/me')
+    },
+
+    logOutAll() {
+        return apiPost('/auth/logout-all')
     },
 }
