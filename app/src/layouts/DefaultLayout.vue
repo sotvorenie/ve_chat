@@ -22,15 +22,15 @@ provide("isMenuOpen", isMenuOpen)
   >
     <AppSidebar/>
 
-    <div
-        :class="[
-            'relative flex flex-col grow',
-            pageScroll ? 'overflow-y-auto scrollbar-thin' : 'h-screen',
-        ]"
-    >
-      <AppHeader/>
+    <div class="relative flex flex-col h-screen">
+      <AppHeader class="shrink-0" />
 
-      <main class="p-7 lg:p-8 grow flex flex-col gap-4 w-full max-w-[900px] mx-auto">
+      <main
+          :class="[
+              'p-7 lg:p-8 flex-1 flex flex-col gap-4 w-full max-w-[900px] mx-auto',
+              pageScroll ? 'overflow-y-auto scrollbar-thin' : 'overflow-hidden',
+          ]"
+      >
         <slot/>
       </main>
     </div>

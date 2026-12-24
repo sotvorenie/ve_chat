@@ -48,12 +48,12 @@ const formatSize = (size: number): string => {
 </script>
 
 <template>
-  <section class="overflow-y-auto h-[60vh]">
+  <section>
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <li v-for="document in documents"
           :key="document.id"
       >
-        <article class="group relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border border-white/5 bg-dark-alt p-4 transition duration-300 hover:-translate-y-0.5 hover:border-accent/30 hover:bg-dark-15 hover:shadow-xl">
+        <article class="group relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border border-white/5 bg-dark-alt p-4 transition duration-300 hover:border-accent/30 hover:bg-dark-15 hover:shadow-xl">
           <div
               :class="[
                 'pointer-events-none absolute -right-10 -top-10 size-24 rounded-full opacity-0 blur-3xl transition duration-500 group-hover:opacity-40',

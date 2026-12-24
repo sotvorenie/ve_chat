@@ -16,14 +16,16 @@ const fileName = ref<string>('')
 
   <Modal>
     <template #activator="{open}">
-      <button class="flex-center absolute left-[calc(100%_+_1rem)] bg-dark-5 size-12 rounded-full hover:text-accent hover:bg-dark-5/50"
-              title="Загрузить документ"
-              aria-label="Загрузить документ"
-              type="button"
-              @click="open"
-      >
-        <UploadIcon :size="24"/>
-      </button>
+      <Teleport to="body">
+        <button class="flex-center fixed bottom-10 right-10 bg-dark-5 size-12 rounded-full hover:text-accent hover:bg-dark-5/50"
+                title="Загрузить документ"
+                aria-label="Загрузить документ"
+                type="button"
+                @click="open"
+        >
+          <UploadIcon :size="24"/>
+        </button>
+      </Teleport>
     </template>
 
     <template #default>
