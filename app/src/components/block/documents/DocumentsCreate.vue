@@ -1,20 +1,73 @@
 <script setup lang="ts">
-import {ref} from "vue";
+import {computed, ref} from "vue";
 import {Upload as UploadIcon} from "lucide-vue-next";
+
+import {getErrMessage} from "@/api";
+import {UploadService} from "@api/upload/UploadService.ts";
+
+import DocumentProcess from "@components/block/documents/DocumentProcess.vue";
 
 import Modal from "@components/ui/Modal.vue";
 import ButtonUi from "@components/ui/ButtonUi.vue";
 import Upload from "@components/ui/Upload.vue";
 import InputUi from "@components/ui/InputUi.vue";
 
+import useMessageStore from "@store/useMessageStore.ts";
+const messageStore = useMessageStore();
+
 const acceptedFormats = ['PDF', 'DOCX', 'TXT']
 
+const isModalVisible = ref<boolean>(false)
+
+const files = ref<File[]>([])
 const fileName = ref<string>('')
+
+const saveBthIsActive = computed(() => {
+  return files.value.length && fileName.value
+})
+
+const isProcessing = ref<boolean>(false)
+const uploadProgress = ref<number | null>(0)
+
+const clear = () => {
+  files.value = []
+  fileName.value = ''
+}
+
+const success = () => {
+  messageStore.show(
+      files.value.length === 1
+          ? 'Документ загружен!!'
+          : 'Документы загружены!!'
+  )
+  clear()
+  isModalVisible.value = false
+}
+
+const uploadFiles = async () => {
+  isProcessing.value = true
+  uploadProgress.value = 0
+
+  try {
+    await UploadService.uploadDocuments({
+      files: files.value,
+      onProgress: (percent) => {
+        uploadProgress.value = percent
+      },
+    })
+
+    success()
+  } catch (err: unknown) {
+    messageStore.show(getErrMessage(err))
+  } finally {
+    isProcessing.value = false
+  }
+}
 </script>
 
 <template>
 
-  <Modal>
+  <Modal v-model="isModalVisible">
     <template #activator="{open}">
       <Teleport to="body">
         <button class="flex-center fixed bottom-10 right-10 bg-dark-5 size-12 rounded-full hover:text-accent hover:bg-dark-5/50"
@@ -69,11 +122,17 @@ const fileName = ref<string>('')
           Отмена
         </ButtonUi>
 
-        <ButtonUi>
+        <ButtonUi :is-disabled="!saveBthIsActive"
+                  @click="uploadFiles"
+        >
           Создать
         </ButtonUi>
       </div>
     </template>
   </Modal>
+
+  <DocumentProcess v-model:is-visible="isProcessing"
+                   :upload-progress="uploadProgress"
+  />
 
 </template>
