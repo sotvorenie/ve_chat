@@ -6,7 +6,6 @@ import {logOut} from "@utils/auth.ts";
 
 const client = axios.create({
     baseURL: `${BASE_URL}/api`,
-    timeout: 10000,
 })
 
 client.interceptors.request.use((config) => {

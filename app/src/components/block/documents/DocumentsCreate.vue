@@ -26,6 +26,10 @@ const saveBthIsActive = computed(() => {
   return files.value.length && fileName.value
 })
 
+const isUploadedFiles = computed(() => {
+  return files.value.length
+})
+
 const isProcessing = ref<boolean>(false)
 const uploadProgress = ref<number | null>(0)
 
@@ -85,18 +89,20 @@ const uploadFiles = async () => {
       <div class="flex flex-col gap-5 h-fit pb-3">
         <p class="text-lg font-semibold text-center">Загрузка документа</p>
 
-        <Upload>
+        <Upload v-model="files" accept=".pdf,.txt,.docx" multiple>
           <div class="flex-center aspect-[16/9] flex-col gap-4 rounded-xl border border-dashed border-white/10 bg-dark-alt px-6 py-8 text-center transition-colors hover:border-accent/30 hover:bg-dark-15">
             <div class="flex size-16 shrink-0 items-center justify-center rounded-full bg-white/5 text-light/60 transition group-hover:text-accent">
               <UploadIcon :size="32" :stroke-width="1.8" />
             </div>
 
             <div class="flex flex-col gap-1">
-              <span class="text-sm font-medium text-light">Загрузить файл</span>
-              <span class="text-xs text-light/40">Перетащите файл сюда или нажмите, чтобы выбрать</span>
+              <span class="text-sm font-medium text-light">
+                {{isUploadedFiles ? `Файлов загружено ${files.length}` : 'Загрузить файл'}}
+              </span>
+              <span v-if="!isUploadedFiles" class="text-xs text-light/40">Перетащите файл сюда или нажмите, чтобы выбрать</span>
             </div>
 
-            <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <div v-if="!isUploadedFiles" class="flex flex-wrap items-center justify-center gap-1.5">
               <div v-for="format in acceptedFormats"
                    :key="format"
                    class="rounded-md bg-white/5 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-light/50"
