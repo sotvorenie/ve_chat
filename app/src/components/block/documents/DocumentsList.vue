@@ -7,7 +7,9 @@ defineProps<{
   documents: Document[]
 }>()
 
-
+const emit = defineEmits<{
+  delete: [id: number]
+}>()
 </script>
 
 <template>
@@ -16,7 +18,7 @@ defineProps<{
       <li v-for="document in documents"
           :key="document.id"
       >
-        <DocumentItem :document="document"/>
+        <DocumentItem :document="document" @delete="emit('delete', $event)"/>
       </li>
     </ul>
   </section>

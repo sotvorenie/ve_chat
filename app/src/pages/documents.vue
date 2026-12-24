@@ -81,6 +81,11 @@ const createDocuments = (newDocuments: Document[]) => {
   total.value += newDocuments.length
 }
 
+const deleteDocument = (id: number) => {
+  documents.value = documents.value.filter(document => document.id !== id)
+  total.value = Math.max(0, total.value - 1)
+}
+
 onBeforeMount(getDocuments)
 </script>
 
@@ -104,7 +109,10 @@ onBeforeMount(getDocuments)
       <DocumentsSkeleton v-if="isLoading && page === 1"/>
 
 
-      <DocumentsList v-if="!isLoading" :documents="documents"/>
+      <DocumentsList v-if="!isLoading"
+                     :documents="documents"
+                     @delete="deleteDocument"
+      />
     </div>
 
     <Transition name="fade">

@@ -1,50 +1,78 @@
 <script setup lang="ts">
-import {Download, File, FileCode, FileText, Trash2} from "lucide-vue-next";
+import {ref} from "vue";
+import {Download, Trash2} from "lucide-vue-next";
 
 import type { Document } from '@/types/document.ts'
 
-import useUserStore from "@store/useUserStore.ts";
-import Tooltip from "@components/ui/Tooltip.vue";
-const userStore = useUserStore();
+import {documentStyles} from "@constants/documents.ts";
 
-defineProps<{
+import {getErrMessage, isCanceledErr} from "@/api";
+import {DocumentsService} from "@api/documents/DocumentsService.ts";
+
+import {useAbortableRequest} from "@composables/useAbortableRequest.ts";
+
+import Tooltip from "@components/ui/Tooltip.vue";
+
+import useUserStore from "@store/useUserStore.ts";
+const userStore = useUserStore();
+import useConfirmStore from "@store/useConfirmStore.ts";
+const confirmStore = useConfirmStore();
+import useMessageStore from "@store/useMessageStore.ts";
+import Loading from "@components/ui/Loading.vue";
+const messageStore = useMessageStore();
+
+const props = defineProps<{
   document: Document
 }>()
 
-const documentStyles = {
-  PDF: {
-    icon: FileText,
-    color: 'text-rose-400',
-    bg: 'bg-rose-400/10',
-    border: 'border-rose-400/20',
-    glow: 'group-hover:shadow-rose-400/20',
-    glowBg: 'bg-rose-400',
-    label: 'PDF',
-  },
-  TXT: {
-    icon: File,
-    color: 'text-sky-400',
-    bg: 'bg-sky-400/10',
-    border: 'border-sky-400/20',
-    glow: 'group-hover:shadow-sky-400/20',
-    glowBg: 'bg-sky-400',
-    label: 'TXT',
-  },
-  DOCX: {
-    icon: FileCode,
-    color: 'text-blue-400',
-    bg: 'bg-blue-400/10',
-    border: 'border-blue-400/20',
-    glow: 'group-hover:shadow-blue-400/20',
-    glowBg: 'bg-blue-400',
-    label: 'DOCX',
-  },
-} as const
+const emit = defineEmits<{
+  delete: [id: number]
+}>()
+
+const {nextSignal, isCurrent} = useAbortableRequest()
+
+const isLoading = ref<boolean>(false)
 
 const formatSize = (size: number): string => {
   if (size < 1024) return `${size} Б`
   if (size < 1024 ** 2) return `${(size / 1024).toFixed(1)} КБ`
   return `${(size / 1024 ** 2).toFixed(1)} МБ`
+}
+
+const handleDelete = async () => {
+  const confirm = await confirmStore.open({
+    title: 'Удалить документ?',
+    message: 'Документ будет удалён из базы данных и векторного хранилища.',
+    confirmText: 'Удалить',
+    cancelText: 'Отмена',
+  })
+
+  if (confirm) await deleteDocument()
+}
+
+const success = () => {
+  emit('delete', props.document.id)
+}
+
+const deleteDocument = async () => {
+  isLoading.value = true
+  const signal = nextSignal()
+
+  try {
+    await DocumentsService.deleteDocument({
+      id: props.document.id,
+      signal,
+    })
+
+    success()
+  } catch (err: unknown) {
+    if (isCanceledErr(err)) return
+    messageStore.show(getErrMessage(err))
+  } finally {
+    if (isCurrent(signal)) {
+      isLoading.value = false
+    }
+  }
 }
 </script>
 
@@ -92,8 +120,11 @@ const formatSize = (size: number): string => {
                     class="flex size-8 shrink-0 items-center justify-center rounded-lg text-light/40 transition hover:bg-rose-400/10 hover:text-rose-400"
                     title="Удалить документ"
                     aria-label="Удалить документ"
+                    :disabled="isLoading"
+                    @click="handleDelete"
             >
-              <Trash2 :size="16" />
+              <Trash2 v-if="!isLoading" :size="16" />
+              <Loading v-else :size="16"/>
             </button>
           </template>
 
