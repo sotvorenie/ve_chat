@@ -76,9 +76,9 @@ const getDocuments = async () => {
   }
 }
 
-const createDocuments = (newDocuments: Document[]) => {
-  documents.value = [...newDocuments, ...documents.value]
-  total.value += newDocuments.length
+const createDocument = (newDocument: Document) => {
+  documents.value = [newDocument, ...documents.value]
+  total.value += 1
 }
 
 const deleteDocument = (id: number) => {
@@ -97,7 +97,7 @@ onBeforeMount(getDocuments)
          @scroll="onScroll"
     >
       <div class="sticky top-0 z-100 bg-dark/50 backdrop-blur-lg flex flex-col gap-5 pb-5">
-        <DocumentsCreate @create="createDocuments"/>
+        <DocumentsCreate @create="createDocument"/>
 
         <DocumentsFilters @update="abort"/>
 

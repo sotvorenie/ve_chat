@@ -18,57 +18,57 @@ import useMessageStore from "@store/useMessageStore.ts";
 const messageStore = useMessageStore();
 
 const emit = defineEmits<{
-  create: [documents: Document[]]
+  create: [documents: Document]
 }>()
 
 const acceptedFormats = ['PDF', 'DOCX', 'TXT']
 
 const isModalVisible = ref<boolean>(false)
 
-const files = ref<File[]>([])
+const file = ref<File | null>(null)
 const fileName = ref<string>('')
 
-const saveBthIsActive = computed(() => {
-  return files.value.length && fileName.value
+const isUploadedFile = computed(() => {
+  return file.value
 })
 
-const isUploadedFiles = computed(() => {
-  return files.value.length
+const saveBthIsActive = computed(() => {
+  return isUploadedFile.value && fileName.value
 })
 
 const isProcessing = ref<boolean>(false)
 const uploadProgress = ref<number | null>(0)
 
 const clear = () => {
-  files.value = []
+  file.value = null
   fileName.value = ''
 }
 
-const success = (newDocuments: Document[]) => {
-  emit('create', newDocuments)
-  messageStore.show(
-      files.value.length === 1
-          ? 'Документ загружен!!'
-          : 'Документы загружены!!'
-  )
+const success = (newDocument: Document) => {
+  emit('create', newDocument)
+  messageStore.show('Документ загружен!!')
   clear()
   isModalVisible.value = false
 }
 
 const uploadFiles = async () => {
+  if (!file.value) return
+
   isProcessing.value = true
   uploadProgress.value = 0
 
   try {
     const response = await UploadService.uploadDocuments({
-      files: files.value,
+      file: file.value,
       name: fileName.value,
       onProgress: (percent) => {
         uploadProgress.value = percent
       },
     })
 
-    success(response.data)
+    if (response.data?.[0]) {
+      success(response.data[0])
+    }
   } catch (err: unknown) {
     messageStore.show(getErrMessage(err))
   } finally {
@@ -97,7 +97,7 @@ const uploadFiles = async () => {
       <div class="flex flex-col gap-5 h-fit pb-3">
         <p class="text-lg font-semibold text-center">Загрузка документа</p>
 
-        <Upload v-model="files" accept=".pdf,.txt,.docx" multiple>
+        <Upload v-model="file" accept=".pdf,.txt,.docx">
           <div class="flex-center aspect-[16/9] flex-col gap-4 rounded-xl border border-dashed border-white/10 bg-dark-alt px-6 py-8 text-center transition-colors hover:border-accent/30 hover:bg-dark-15">
             <div class="flex size-16 shrink-0 items-center justify-center rounded-full bg-white/5 text-light/60 transition group-hover:text-accent">
               <UploadIcon :size="32" :stroke-width="1.8" />
@@ -105,12 +105,12 @@ const uploadFiles = async () => {
 
             <div class="flex flex-col gap-1">
               <span class="text-sm font-medium text-light">
-                {{isUploadedFiles ? `Файлов загружено ${files.length}` : 'Загрузить файл'}}
+                {{isUploadedFile ? 'Файл загружен' : 'Загрузить файл'}}
               </span>
-              <span v-if="!isUploadedFiles" class="text-xs text-light/40">Перетащите файл сюда или нажмите, чтобы выбрать</span>
+              <span v-if="!isUploadedFile" class="text-xs text-light/40">Перетащите файл сюда или нажмите, чтобы выбрать</span>
             </div>
 
-            <div v-if="!isUploadedFiles" class="flex flex-wrap items-center justify-center gap-1.5">
+            <div v-if="!isUploadedFile" class="flex flex-wrap items-center justify-center gap-1.5">
               <div v-for="format in acceptedFormats"
                    :key="format"
                    class="rounded-md bg-white/5 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-light/50"

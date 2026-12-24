@@ -8,21 +8,19 @@ import {getProgress} from "@utils/progress.ts";
 export const UploadService = {
     uploadDocuments(
         payload: {
-            files: File[]
+            file: File
             name: string
             onProgress?: (percent: number | null) => void
             signal?: AbortSignal
         }
     ): Promise<ListResponse<Document>> {
-        const { files, name, onProgress, signal } = payload
+        const { file, name, onProgress, signal } = payload
 
         const formData = new FormData()
-        for (const file of files) {
-            formData.append('files', file)
-        }
+        formData.append('file', file)
         formData.append('name', name)
 
-        return apiPost('/upload/documents', formData, {
+        return apiPost('/upload/document', formData, {
             signal,
 
             onUploadProgress: (event) => {
