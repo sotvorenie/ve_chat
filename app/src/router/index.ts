@@ -11,15 +11,23 @@ const router = createRouter({
 router.beforeEach(async (to) => {
     const userStore = useUserStore()
 
+    if (to.meta.guestOnly) {
+        if (userStore.isLogged) return '/'
+        return true
+    }
+
     if (!userStore.isLogged) await getMe()
 
-    if (to.meta.guestOnly && userStore.isLogged) {
-        return '/'
+    if (!userStore.isLogged || userStore.user.id < 0) {
+        return {
+            path: '/auth',
+            query: {
+                redirect: to.fullPath,
+            },
+        }
     }
 
-    if (!userStore.isLogged || userStore.user.id < 0) {
-        return { path: '/auth', query: { redirect: to.fullPath } }
-    }
+    return true
 })
 
 export default router
