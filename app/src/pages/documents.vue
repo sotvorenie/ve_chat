@@ -1,13 +1,23 @@
 <script setup lang="ts">
-import {ref} from "vue";
+import {onBeforeMount, ref} from "vue";
 import {TransitionPresets, useTransition} from "@vueuse/core";
 import {definePage} from "unplugin-vue-router/runtime";
 
-import {documentsData} from "@data/documents.ts";
+import type {Document} from "@/types/document.ts";
+
+import {getErrMessage, isCanceledErr} from "@/api";
+import {DocumentsService} from "@api/documents/DocumentsService.ts";
+
+import {useAbortableRequest} from "@composables/useAbortableRequest.ts";
 
 import DocumentsList from "@components/block/documents/DocumentsList.vue";
 import DocumentsFilters from "@components/block/documents/DocumentsFilters.vue";
 import DocumentsCreate from "@components/block/documents/DocumentsCreate.vue";
+
+import DocumentsSkeleton from "@components/ui/skeletons/DocumentsSkeleton.vue";
+
+import useMessageStore from "@store/useMessageStore.ts";
+const messageStore = useMessageStore();
 
 definePage({
   meta:{
@@ -15,11 +25,14 @@ definePage({
   },
 })
 
-const total = ref<number>(0)
+const {nextSignal, isCurrent, abort} = useAbortableRequest()
 
-setTimeout(() => {
-  total.value = 12
-}, 2000)
+const isLoading = ref<boolean>(false)
+const page = ref<number>(1)
+const total = ref<number>(0)
+const hasMore = ref<boolean>(false)
+
+const documents = ref<Document[]>([])
 
 const animatedTotal = useTransition(total, {
   duration: 600,
@@ -36,6 +49,39 @@ const onScroll = () => {
 
   isBottom.value = container.scrollHeight - container.clientHeight - container.scrollTop <= 10
 }
+
+const getDocuments = async () => {
+  isLoading.value = true
+  const signal = nextSignal()
+
+  try {
+    const response = await DocumentsService.getDocuments({
+      page: page.value,
+      signal,
+    })
+
+    if (isCurrent(signal)) {
+      documents.value = response.data
+      page.value += 1
+      total.value = response.meta.total
+      hasMore.value = response.meta.hasMore
+    }
+  } catch (err: unknown) {
+    if (isCanceledErr(err)) return
+    messageStore.show(getErrMessage(err))
+  } finally {
+    if (isCurrent(signal)) {
+      isLoading.value = false
+    }
+  }
+}
+
+const createDocuments = (newDocuments: Document[]) => {
+  documents.value = [...newDocuments, ...documents.value]
+  total.value += newDocuments.length
+}
+
+onBeforeMount(getDocuments)
 </script>
 
 <template>
@@ -46,16 +92,19 @@ const onScroll = () => {
          @scroll="onScroll"
     >
       <div class="sticky top-0 z-100 bg-dark/50 backdrop-blur-lg flex flex-col gap-5 pb-5">
-        <DocumentsCreate/>
+        <DocumentsCreate @create="createDocuments"/>
 
-        <DocumentsFilters/>
+        <DocumentsFilters @update="abort"/>
 
         <span class="font-semibold">Всего документов:
-      <span class="text-accent">{{animatedTotal.toFixed(0)}}</span>
-    </span>
+          <span class="text-accent">{{animatedTotal.toFixed(0)}}</span>
+        </span>
       </div>
 
-      <DocumentsList :documents="documentsData"/>
+      <DocumentsSkeleton v-if="isLoading && page === 1"/>
+
+
+      <DocumentsList v-if="!isLoading" :documents="documents"/>
     </div>
 
     <Transition name="fade">

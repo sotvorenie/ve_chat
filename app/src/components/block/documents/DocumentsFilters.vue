@@ -11,11 +11,16 @@ import SelectUi from "@components/ui/SelectUi.vue";
 const router = useRouter()
 const route = useRoute()
 
+const emit = defineEmits<{
+  update: []
+}>()
+
 const searchName = ref<string>(typeof route.query.s === 'string' ? route.query.s : '')
 const type = ref<string>(typeof route.query.type === 'string' ? route.query.type : '')
 const sort = ref<string>(typeof route.query.sort === 'string' ? route.query.sort : '')
 
 const updateSelect = (value: string, type: 'type' | 'sort') => {
+  emit('update')
   router.replace({
     query: {
       ...route.query,
@@ -27,6 +32,7 @@ const updateSelect = (value: string, type: 'type' | 'sort') => {
 watch(
     searchName,
     useDebounceFn(() => {
+      emit('update')
       router.replace({
         query: {
           ...route.query,

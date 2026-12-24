@@ -77,7 +77,7 @@ const formatSize = (size: number): string => {
                class="flex size-8 shrink-0 items-center justify-center rounded-lg text-light/40 transition hover:bg-accent/10 hover:text-accent"
                title="Скачать документ"
                aria-label="Скачать документ"
-               download
+               :download="`${document.name}.${document.type.toLowerCase()}`"
             >
               <Download :size="16" />
             </a>

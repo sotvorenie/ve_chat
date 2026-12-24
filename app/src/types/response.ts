@@ -1,4 +1,4 @@
-import {Meta} from "@/types/meta.ts";
+import type {Meta} from "@/types/meta.ts";
 
 export interface ListResponse<T> {
     data: T[]

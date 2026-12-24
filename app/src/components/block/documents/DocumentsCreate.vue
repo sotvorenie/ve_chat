@@ -2,6 +2,8 @@
 import {computed, ref} from "vue";
 import {Upload as UploadIcon} from "lucide-vue-next";
 
+import type {Document} from "@/types/document.ts";
+
 import {getErrMessage} from "@/api";
 import {UploadService} from "@api/upload/UploadService.ts";
 
@@ -14,6 +16,10 @@ import InputUi from "@components/ui/InputUi.vue";
 
 import useMessageStore from "@store/useMessageStore.ts";
 const messageStore = useMessageStore();
+
+const emit = defineEmits<{
+  create: [documents: Document[]]
+}>()
 
 const acceptedFormats = ['PDF', 'DOCX', 'TXT']
 
@@ -38,7 +44,8 @@ const clear = () => {
   fileName.value = ''
 }
 
-const success = () => {
+const success = (newDocuments: Document[]) => {
+  emit('create', newDocuments)
   messageStore.show(
       files.value.length === 1
           ? 'Документ загружен!!'
@@ -53,14 +60,15 @@ const uploadFiles = async () => {
   uploadProgress.value = 0
 
   try {
-    await UploadService.uploadDocuments({
+    const response = await UploadService.uploadDocuments({
       files: files.value,
+      name: fileName.value,
       onProgress: (percent) => {
         uploadProgress.value = percent
       },
     })
 
-    success()
+    success(response.data)
   } catch (err: unknown) {
     messageStore.show(getErrMessage(err))
   } finally {

@@ -1,3 +1,6 @@
+import type {PaginatedResponse} from "@/types/response.ts";
+import type { Document } from "@/types/document";
+
 import {apiDelete, apiGet, apiPatch} from "@/api";
 
 import {getProgress} from "@utils/progress.ts";
@@ -5,12 +8,12 @@ import {getProgress} from "@utils/progress.ts";
 export const DocumentsService = {
     getDocuments(
       payload: {
-          page: number
-          limit: number
+          page?: number
+          limit?: number
           signal?: AbortSignal
       }
-    ) {
-        const {page, limit, signal} = payload
+    ): Promise<PaginatedResponse<Document>> {
+        const {page = 1, limit = 21, signal} = payload
 
         return apiGet(`/documents`, {
             params: {

@@ -1,3 +1,6 @@
+import type {ListResponse} from "@/types/response.ts";
+import type {Document} from "@/types/document.ts";
+
 import {apiPost} from "@/api";
 
 import {getProgress} from "@utils/progress.ts";
@@ -10,7 +13,7 @@ export const UploadService = {
             onProgress?: (percent: number | null) => void
             signal?: AbortSignal
         }
-    ) {
+    ): Promise<ListResponse<Document>> {
         const { files, name, onProgress, signal } = payload
 
         const formData = new FormData()
