@@ -1,8 +1,13 @@
 <script setup lang="ts">
-import {provide, ref} from "vue";
+import {computed, provide, ref} from "vue";
+import {useRoute} from "vue-router";
 
 import AppSidebar from "@/components/layout/sidebar/AppSidebar.vue";
 import AppHeader from "@/components/layout/AppHeader.vue";
+
+const route = useRoute()
+
+const pageScroll = computed(() => route.meta.pageScroll ?? true)
 
 const isMenuOpen = ref(true)
 provide("isMenuOpen", isMenuOpen)
@@ -17,7 +22,12 @@ provide("isMenuOpen", isMenuOpen)
   >
     <AppSidebar/>
 
-    <div class="relative flex flex-col grow overflow-y-auto scrollbar-thin">
+    <div
+        :class="[
+            'relative flex flex-col grow',
+            pageScroll ? 'overflow-y-auto scrollbar-thin' : 'h-screen',
+        ]"
+    >
       <AppHeader/>
 
       <main class="p-7 lg:p-8 grow flex flex-col gap-4 w-full max-w-[900px] mx-auto">

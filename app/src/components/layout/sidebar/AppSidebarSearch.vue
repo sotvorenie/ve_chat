@@ -13,7 +13,7 @@ const isSearch = ref<boolean>(false)
 
 <template>
 
-  <div class="flex flex-col gap-3">
+  <div class="flex flex-col gap-3" v-auto-animate>
     <AppSidebarBtn @click="isSearch = !isSearch">
       <Search :size="18" />
 
@@ -22,12 +22,11 @@ const isSearch = ref<boolean>(false)
       </Transition>
     </AppSidebarBtn>
 
-    <Transition name="fade">
-      <InputUi v-if="isSearch"
-               v-model="searchName"
-               placeholder="Название чата.."
-      />
-    </Transition>
+    <InputUi v-if="isSearch"
+             v-model="searchName"
+             placeholder="Название чата.."
+             visible-clear
+    />
   </div>
 
 </template>

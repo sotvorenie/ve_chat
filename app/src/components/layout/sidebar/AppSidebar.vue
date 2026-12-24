@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, inject, type Ref, ref} from "vue";
 import {RouterLink} from "vue-router";
-import {Plus, Settings,} from "lucide-vue-next";
+import {Plus, Settings, Files} from "lucide-vue-next";
 
 import type {Chat} from "@/types/chat.ts";
 
@@ -65,10 +65,17 @@ const filteredChats = computed(() => {
     <AppSidebarChats :chats="filteredChats"/>
 
     <div class="border-t border-dark/10 p-3">
+      <RouterLink to="/documents" v-slot="{isActive}">
+        <AppSidebarBtn :is-active="isActive">
+          <Files :size="18" />
+          Документы
+        </AppSidebarBtn>
+      </RouterLink>
+
       <AppSidebarHelp/>
 
-      <RouterLink to="/settings">
-        <AppSidebarBtn>
+      <RouterLink to="/settings" v-slot="{isActive}">
+        <AppSidebarBtn :is-active="isActive">
           <Settings :size="18" />
           Настройки
         </AppSidebarBtn>

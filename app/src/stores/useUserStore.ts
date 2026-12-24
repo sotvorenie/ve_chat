@@ -7,6 +7,7 @@ const useUserStore = defineStore('userStore', () => {
     const user = ref<User>({
         id: -1,
         name: '',
+        role: 'USER',
     })
 
     const isLogged = ref<boolean>(false)
@@ -15,6 +16,7 @@ const useUserStore = defineStore('userStore', () => {
         user.value = {
             id: -1,
             name: '',
+            role: 'USER',
         }
         isLogged.value = false
     }
