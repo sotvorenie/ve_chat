@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import {computed, inject, type Ref, ref} from "vue";
+import {inject, onBeforeMount, type Ref, ref} from "vue";
 import {RouterLink} from "vue-router";
 import {Plus, Settings, Files} from "lucide-vue-next";
 
-import type {Chat} from "@/types/chat.ts";
+import {getErrMessage, isCanceledErr} from "@/api";
+import {ChatsService} from "@api/chats/ChatsService.ts";
+
+import {useAbortableRequest} from "@composables/useAbortableRequest.ts";
 
 import AppSidebarHelp from "@components/layout/sidebar/AppSidebarHelp.vue";
 import AppSidebarBtn from "@components/layout/sidebar/AppSidebarBtn.vue";
@@ -14,21 +17,58 @@ import AppSidebarUser from "@components/layout/sidebar/AppSidebarUser.vue";
 
 import useUserStore from "@store/useUserStore.ts";
 const userStore = useUserStore();
+import useMessageStore from "@store/useMessageStore.ts";
+const messageStore = useMessageStore();
+import useChatsStore from "@store/useChatsStore.ts";
+const chatsStore = useChatsStore();
+
+const {nextSignal, isCurrent} = useAbortableRequest()
 
 const isMenuOpen = inject<Ref<boolean>>('isMenuOpen')
 
-const chats: Chat[] = [
-  { id: 1, title: 'Обсуждение архитектуры проекта' },
-  { id: 2, title: 'Документация по API' },
-  { id: 3, title: 'Анализ технического задания' },
-  { id: 4, title: 'Работа с базой данных' },
-]
-
 const searchName = ref<string>('')
 
-const filteredChats = computed(() => {
-  return chats.filter(chat => chat.title.toLowerCase().includes(searchName.value.trim().toLowerCase()))
-})
+const isLoading = ref<boolean>(false)
+const page = ref<number>(1)
+const total = ref<number>(0)
+const hasMore = ref<boolean>(true)
+const isMounted = ref<boolean>(false)
+
+const getChats = async (isClear: boolean = false) => {
+  if (isClear) {
+    chatsStore.clear()
+    page.value = 1
+    total.value = 0
+    hasMore.value = true
+  }
+
+  isLoading.value = true
+  const signal = nextSignal()
+
+  try {
+    const response = await ChatsService.getChats({
+      page: page.value,
+      signal,
+    })
+
+    if (isCurrent(signal)) {
+      isMounted.value = true
+      chatsStore.chats = response.data
+      page.value += 1
+      total.value = response.meta.total
+      hasMore.value = response.meta.hasMore
+    }
+  } catch (err: unknown) {
+    if (isCanceledErr(err)) return
+    messageStore.show(getErrMessage(err))
+  } finally {
+    if (isCurrent(signal)) {
+      isLoading.value = false
+    }
+  }
+}
+
+onBeforeMount(getChats)
 </script>
 
 <template>
@@ -49,20 +89,20 @@ const filteredChats = computed(() => {
     <AppSidebarHead/>
 
     <div class="flex flex-col gap-1 px-3 pt-5">
-      <Component
-          :is="userStore.isLogged ? 'button' : RouterLink"
-          :to="!userStore.isLogged ? '/auth' : undefined"
-          class="flex h-10 items-center gap-3 rounded-xl bg-accent px-3 text-sm font-medium text-white transition hover:bg-accent/80 whitespace-nowrap"
+      <RouterLink :to="userStore.isLogged ? '/' : '/auth'"
+                  class="flex h-10 items-center gap-3 rounded-xl bg-accent px-3 text-sm font-medium text-white transition hover:bg-accent/80 whitespace-nowrap"
       >
         <Plus :size="18" />
         Новый чат
         <span class="ml-auto text-xs text-white/60">Ctrl + K</span>
-      </Component>
+      </RouterLink>
 
       <AppSidebarSearch v-model:search-name="searchName" />
     </div>
 
-    <AppSidebarChats :chats="filteredChats"/>
+    <AppSidebarChats :is-loading="isLoading"
+                     :is-mounted="isMounted"
+    />
 
     <div class="border-t border-dark/10 p-3">
       <RouterLink to="/documents" v-slot="{isActive}">

@@ -26,7 +26,7 @@ withDefaults(defineProps<{
   position: relative;
   flex-shrink: 0;
   overflow: hidden;
-  background: var(--dark-alt);
+  background: var(--dark-15);
   isolation: isolate;
 }
 

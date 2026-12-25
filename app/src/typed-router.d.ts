@@ -37,6 +37,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/chats/[id]': RouteRecordInfo<
+      '/chats/[id]',
+      '/chats/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/documents': RouteRecordInfo<
       '/documents',
       '/documents',
@@ -66,6 +73,12 @@ declare module 'vue-router/auto-routes' {
     'src/pages/auth.vue': {
       routes:
         | '/auth'
+      views:
+        | never
+    }
+    'src/pages/chats/[id].vue': {
+      routes:
+        | '/chats/[id]'
       views:
         | never
     }

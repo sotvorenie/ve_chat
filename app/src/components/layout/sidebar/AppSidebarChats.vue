@@ -2,12 +2,16 @@
 import {ref} from "vue";
 import {Clock, MessageSquarePlus} from "lucide-vue-next";
 
-import type {Chat} from "@/types/chat.ts";
-
 import AppSidebarBtn from "@components/layout/sidebar/AppSidebarBtn.vue";
 
+import ChatSkeleton from "@components/ui/skeletons/ChatSkeleton.vue";
+
+import useChatsStore from "@store/useChatsStore.ts";
+const chatsStore = useChatsStore();
+
 defineProps<{
-  chats: Chat[]
+  isLoading: boolean
+  isMounted: boolean
 }>()
 
 const listRef = ref<HTMLUListElement | null>(null)
@@ -34,17 +38,30 @@ const onScroll = () => {
       <Clock :size="15" />
     </div>
 
-    <div class="relative flex-1 min-h-0">
+    <div v-if="isLoading && !isMounted" class="flex flex-col gap-1">
+      <ChatSkeleton v-for="i in 4" :key="i"/>
+    </div>
+
+    <div v-else class="relative flex-1 min-h-0">
       <ul class="flex flex-col gap-1 h-full overflow-y-auto"
           ref="listRef"
           v-auto-animate
           @scroll="onScroll"
       >
-        <li v-for="chat in chats" :key="chat.id">
-          <AppSidebarBtn>
-            <MessageSquarePlus :size="16" class="shrink-0 transition group-hover:text-accent"/>
-            <span class="truncate">{{ chat.title }}</span>
-          </AppSidebarBtn>
+        <li v-for="chat in chatsStore.chats"
+            :key="chat.id"
+        >
+          <ChatSkeleton v-if="chat?.id === -1"/>
+
+          <RouterLink v-else
+                      :to="`/chats/${chat.id}`"
+                      v-slot="{isExactActive}"
+          >
+            <AppSidebarBtn :is-active="isExactActive">
+              <MessageSquarePlus :size="16" class="shrink-0 transition group-hover:text-accent"/>
+              <span class="truncate">{{ chat.title }}</span>
+            </AppSidebarBtn>
+          </RouterLink>
         </li>
       </ul>
 

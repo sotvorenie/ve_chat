@@ -8,7 +8,7 @@ import Modal from "@components/ui/Modal.vue";
 
 <template>
 
-  <div class="flex w-full max-w-[760px] flex-1 flex-col justify-center pb-8 pt-12">
+  <div class="flex-1 flex-col justify-center pb-8 pt-12">
     <div class="mb-10 text-center">
       <div class="mx-auto mb-6 flex size-14 items-center justify-center rounded-2xl bg-accent/10 text-accent">
         <Sparkles :size="27" />
