@@ -4,7 +4,11 @@ import {AuthService} from "@api/auth/AuthService.ts";
 
 import useUserStore from "@store/useUserStore.ts";
 
-export const setToken = (token: string) => {
+export const getToken = (): string => {
+    return localStorage.getItem("token") || ''
+}
+
+export const setToken = (token: string): void => {
     localStorage.setItem("token", token)
 }
 
@@ -26,7 +30,7 @@ export const logOut = (): void => {
 export const getMe = async (): Promise<void> => {
     const userStore = useUserStore();
 
-    const token: string = localStorage.getItem("token") || ''
+    const token: string = getToken()
     if (!token) {
         userStore.isLogged = false
         return

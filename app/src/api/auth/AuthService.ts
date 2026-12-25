@@ -15,7 +15,10 @@ export const AuthService = {
         return apiPost(`/auth/login`, {
             login,
             password,
-        }, {signal})
+        }, {
+            timeout: 10000,
+            signal,
+        })
     },
 
     registration(
@@ -32,14 +35,17 @@ export const AuthService = {
             login,
             password,
             name,
-        }, {signal})
+        }, {
+            timeout: 10000,
+            signal,
+        })
     },
 
     getMe(): Promise<UserWithToken> {
-        return apiGet('/auth/me')
+        return apiGet('/auth/me', {timeout: 10000})
     },
 
     logOutAll() {
-        return apiPost('/auth/logout-all')
+        return apiPost('/auth/logout-all', {timeout: 10000})
     },
 }

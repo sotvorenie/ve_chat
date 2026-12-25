@@ -2,10 +2,11 @@
 import {computed, ref} from "vue";
 import {Upload as UploadIcon} from "lucide-vue-next";
 
-import type {Document} from "@/types/document.ts";
+import type {Document, DocumentProcessing} from "@/types/document.ts";
 
 import {getErrMessage} from "@/api";
 import {UploadService} from "@api/upload/UploadService.ts";
+import {DocumentsService} from "@api/documents/DocumentsService.ts";
 
 import DocumentProcess from "@components/block/documents/DocumentProcess.vue";
 
@@ -39,6 +40,8 @@ const saveBthIsActive = computed(() => {
 const isProcessing = ref<boolean>(false)
 const uploadProgress = ref<number | null>(0)
 
+const processing = ref<DocumentProcessing | null>(null)
+
 const clear = () => {
   file.value = null
   fileName.value = ''
@@ -49,6 +52,7 @@ const success = (newDocument: Document) => {
   messageStore.show('Документ загружен!!')
   clear()
   isModalVisible.value = false
+  isProcessing.value = false
 }
 
 const uploadFiles = async () => {
@@ -58,21 +62,39 @@ const uploadFiles = async () => {
   uploadProgress.value = 0
 
   try {
-    const response = await UploadService.uploadDocuments({
+    const response = await UploadService.uploadDocument({
       file: file.value,
       name: fileName.value,
       onProgress: (percent) => {
         uploadProgress.value = percent
       },
     })
+    const newDocument = response.data
 
-    if (response.data?.[0]) {
-      success(response.data[0])
-    }
+    DocumentsService.events({
+      id: newDocument.id,
+
+      onEvent(document) {
+        processing.value = document
+
+        if (document.status === 'COMPLETED') {
+          success(newDocument)
+        }
+
+        if (document.status === 'FAILED') {
+          messageStore.show('Что-то пошло не так..')
+          isProcessing.value = false
+        }
+      },
+
+      onError(err) {
+        console.log(err)
+        messageStore.show('Что-то пошло не так..')
+        isProcessing.value = false
+      },
+    })
   } catch (err: unknown) {
     messageStore.show(getErrMessage(err))
-  } finally {
-    isProcessing.value = false
   }
 }
 </script>
@@ -147,6 +169,7 @@ const uploadFiles = async () => {
 
   <DocumentProcess v-model:is-visible="isProcessing"
                    :upload-progress="uploadProgress"
+                   :document-processing="processing"
   />
 
 </template>

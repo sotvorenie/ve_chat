@@ -1,17 +1,34 @@
 <script setup lang="ts">
 import {computed, onBeforeUnmount, onMounted} from "vue";
 
+import type {DocumentProcessing, DocumentStage} from "@/types/document.ts";
+
 import Modal from "@components/ui/Modal.vue";
 import Progress from "@components/ui/Progress.vue";
 
 const props = defineProps<{
   uploadProgress: number | null
+  documentProcessing: DocumentProcessing | null
 }>()
 
 const isVisible = defineModel<boolean>('isVisible')
 
+const stageMessages: Record<DocumentStage, string> = {
+  PARSING: 'Читаем содержимое документа..',
+  CHUNKING: 'Разбиваем документ на фрагменты..',
+  EMBEDDING: 'Анализируем содержимое документа..',
+  SAVING: 'Сохраняем документ в базу знаний..',
+}
+
 const progressText = computed(() => {
-  return props.uploadProgress === null ? 'Загружаем файлы...' : 'Загрузка файлов'
+  if (props.uploadProgress === null) return 'Загружаем файл...'
+  if (!props.documentProcessing) return 'Ожидаем обработку документа...'
+  if (props.documentProcessing?.status === 'FAILED') return 'Ошибка обработки документа'
+  if (props.documentProcessing?.status === 'COMPLETED') return 'Документ успешно обработан!'
+
+  const stage = props.documentProcessing?.stage
+
+  return stage ? stageMessages[stage] : 'Обрабатываем документ...'
 })
 
 const preventReload = (event: BeforeUnloadEvent) => {

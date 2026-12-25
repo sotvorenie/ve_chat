@@ -26,6 +26,11 @@ client.interceptors.response.use(
             return Promise.reject({ isCanceled: true })
         }
 
+        if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+            return Promise.reject({code: 'TIMEOUT', detail: 'Сервер слишком долго отвечает. Попробуйте позже.',})
+        }
+
+
         const errorData = error.response?.data || { detail: error.message || "Ошибка сети" }
         return Promise.reject(errorData)
     }

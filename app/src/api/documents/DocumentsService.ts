@@ -1,9 +1,12 @@
+import {fetchEventSource} from "@microsoft/fetch-event-source";
+
 import type {PaginatedResponse} from "@/types/response.ts";
-import type { Document } from "@/types/document";
+import type {Document, DocumentProcessing} from "@/types/document";
 
 import {apiDelete, apiGet, apiPatch} from "@/api";
 
 import {getProgress} from "@utils/progress.ts";
+import {getToken} from "@utils/auth.ts";
 
 export const DocumentsService = {
     getDocuments(
@@ -20,6 +23,7 @@ export const DocumentsService = {
                 page,
                 limit,
             },
+            timeout: 10000,
             signal,
         })
     },
@@ -51,7 +55,10 @@ export const DocumentsService = {
     ) {
         const {id, signal} = payload
 
-        return apiDelete(`/documents/${id}`, {signal})
+        return apiDelete(`/documents/${id}`, {
+            timeout: 20000,
+            signal,
+        })
     },
 
     updateName(
@@ -65,6 +72,67 @@ export const DocumentsService = {
 
         return apiPatch(`documents/${id}/name`, {
             name,
-        }, {signal})
+        }, {
+            timeout: 10000,
+            signal,
+        })
+    },
+
+    events(payload: {
+        id: number
+        onEvent: (document: DocumentProcessing) => void
+        onError?: (error: unknown) => void
+        signal?: AbortSignal
+    }) {
+        const {id, onEvent, onError, signal} = payload
+
+        const controller = new AbortController()
+
+        if (signal) {
+            signal.addEventListener('abort', () => controller.abort(), {once: true})
+        }
+
+        fetchEventSource(`${import.meta.env.VITE_API_URL}/api/documents/${id}/events`, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${getToken()}`,
+            },
+            signal: controller.signal,
+
+            async onopen(response) {
+                if (!response.ok) {
+                    throw new Error(`SSE error: ${response.status}`)
+                }
+
+                if (!response.headers.get('content-type')?.includes('text/event-stream')) {
+                    throw new Error('Invalid SSE response')
+                }
+            },
+
+            onmessage(event) {
+                if (event.event !== 'document-progress') return
+
+                const document = JSON.parse(event.data) as DocumentProcessing
+
+                onEvent(document)
+
+                if (document.status === 'COMPLETED' || document.status === 'FAILED') {
+                    controller.abort()
+                }
+            },
+
+            onerror(error) {
+                onError?.(error)
+                throw error
+            },
+        }).catch((error) => {
+            if (!controller.signal.aborted) {
+                onError?.(error)
+            }
+        })
+
+        return () => {
+            controller.abort()
+        }
     },
 }

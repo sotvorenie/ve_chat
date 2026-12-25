@@ -1,5 +1,9 @@
 import type {Meta} from "@/types/meta.ts";
 
+export interface OnceResponse<T> {
+    data: T
+}
+
 export interface ListResponse<T> {
     data: T[]
 }
