@@ -2,6 +2,7 @@ import {fetchEventSource} from "@microsoft/fetch-event-source";
 
 import type {PaginatedResponse} from "@/types/response.ts";
 import type {Document, DocumentProcessing} from "@/types/document";
+import type {FiltersForDocuments} from "@/types/filters.ts";
 
 import {apiDelete, apiGet, apiPatch} from "@/api";
 
@@ -12,16 +13,20 @@ export const DocumentsService = {
     getDocuments(
       payload: {
           page?: number
+          filters?: FiltersForDocuments
           limit?: number
           signal?: AbortSignal
       }
     ): Promise<PaginatedResponse<Document>> {
-        const {page = 1, limit = 21, signal} = payload
+        const {page = 1, limit = 21, filters, signal} = payload
 
         return apiGet(`/documents`, {
             params: {
                 page,
                 limit,
+                search: filters?.search,
+                type: filters?.type,
+                sort_by: filters?.sort_by,
             },
             timeout: 10000,
             signal,

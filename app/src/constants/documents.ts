@@ -3,6 +3,10 @@ import {File, FileCode, FileText} from "lucide-vue-next";
 
 export const typeOptions: Option[] = [
     {
+        label: 'Все',
+        value: undefined,
+    },
+    {
         label: 'TXT',
         value: 'TXT',
     },

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {onBeforeMount, ref} from "vue";
+import {useRoute} from "vue-router";
 import {TransitionPresets, useTransition} from "@vueuse/core";
 import {definePage} from "unplugin-vue-router/runtime";
 
 import type {Document} from "@/types/document.ts";
+import type {FiltersForDocuments} from "@/types/filters.ts";
 
 import {getErrMessage, isCanceledErr} from "@/api";
 import {DocumentsService} from "@api/documents/DocumentsService.ts";
@@ -25,12 +27,16 @@ definePage({
   },
 })
 
+const route = useRoute()
+
 const {nextSignal, isCurrent, abort} = useAbortableRequest()
+
+const isMounted = ref<boolean>(false)
 
 const isLoading = ref<boolean>(false)
 const page = ref<number>(1)
 const total = ref<number>(0)
-const hasMore = ref<boolean>(false)
+const hasMore = ref<boolean>(true)
 
 const documents = ref<Document[]>([])
 
@@ -50,13 +56,25 @@ const onScroll = () => {
   isBottom.value = container.scrollHeight - container.clientHeight - container.scrollTop <= 10
 }
 
-const getDocuments = async () => {
+const getDocuments = async (
+    isClear: boolean = false,
+    filters?: FiltersForDocuments,
+) => {
+  if (isClear) {
+    abort()
+    documents.value = []
+    page.value = 1
+    total.value = 0
+    hasMore.value = true
+  }
+
   isLoading.value = true
   const signal = nextSignal()
 
   try {
     const response = await DocumentsService.getDocuments({
       page: page.value,
+      filters,
       signal,
     })
 
@@ -65,6 +83,7 @@ const getDocuments = async () => {
       page.value += 1
       total.value = response.meta.total
       hasMore.value = response.meta.hasMore
+      isMounted.value = true
     }
   } catch (err: unknown) {
     if (isCanceledErr(err)) return
@@ -86,7 +105,15 @@ const deleteDocument = (id: number) => {
   total.value = Math.max(0, total.value - 1)
 }
 
-onBeforeMount(getDocuments)
+const updateFilters = (filters: FiltersForDocuments) => {
+  getDocuments(true, filters)
+}
+
+onBeforeMount(() => {
+  if (typeof route.query.s !== 'string' && typeof route.query.type !== 'string' && typeof route.query.sort !== 'string') {
+    getDocuments()
+  }
+})
 </script>
 
 <template>
@@ -99,14 +126,14 @@ onBeforeMount(getDocuments)
       <div class="sticky top-0 z-100 bg-dark/50 backdrop-blur-lg flex flex-col gap-5 pb-5">
         <DocumentsCreate @create="createDocument"/>
 
-        <DocumentsFilters @update="abort"/>
+        <DocumentsFilters @update="updateFilters"/>
 
         <span class="font-semibold">Всего документов:
           <span class="text-accent">{{animatedTotal.toFixed(0)}}</span>
         </span>
       </div>
 
-      <DocumentsSkeleton v-if="isLoading && page === 1"/>
+      <DocumentsSkeleton v-if="isLoading && !isMounted"/>
 
 
       <DocumentsList v-if="!isLoading"

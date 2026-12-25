@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import {ref, watch} from "vue";
+import {onBeforeMount, ref, watch} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import {useDebounceFn} from "@vueuse/core";
+
+import type {FiltersForDocuments} from "@/types/filters.ts";
 
 import {sortOptions, typeOptions} from "@constants/documents.ts";
 
@@ -12,19 +14,27 @@ const router = useRouter()
 const route = useRoute()
 
 const emit = defineEmits<{
-  update: []
+  update: [filters: FiltersForDocuments]
 }>()
 
-const searchName = ref<string>(typeof route.query.s === 'string' ? route.query.s : '')
-const type = ref<string>(typeof route.query.type === 'string' ? route.query.type : '')
-const sort = ref<string>(typeof route.query.sort === 'string' ? route.query.sort : '')
+const searchName = ref<string | undefined>(typeof route.query.s === 'string' ? route.query.s : undefined)
+const type = ref<string | undefined>(typeof route.query.type === 'string' ? route.query.type : undefined)
+const sort = ref<string | undefined>(typeof route.query.sort === 'string' ? route.query.sort : undefined)
 
-const updateSelect = (value: string, type: 'type' | 'sort') => {
-  emit('update')
+const emitFilters = () => {
+  emit('update', {
+    search: searchName.value,
+    type: type.value,
+    sort_by: sort.value,
+  })
+}
+
+const updateSelect = (value: string | undefined, filterType: 'type' | 'sort') => {
+  emitFilters()
   router.replace({
     query: {
       ...route.query,
-      [type]: value || undefined,
+      [filterType]: value || undefined,
     },
   })
 }
@@ -32,7 +42,7 @@ const updateSelect = (value: string, type: 'type' | 'sort') => {
 watch(
     searchName,
     useDebounceFn(() => {
-      emit('update')
+      emitFilters()
       router.replace({
         query: {
           ...route.query,
@@ -41,6 +51,12 @@ watch(
       })
     }, 500)
 )
+
+onBeforeMount(() => {
+  if (typeof route.query.s === 'string' || typeof route.query.type === 'string' || typeof route.query.sort === 'string') {
+    emitFilters()
+  }
+})
 </script>
 
 <template>
