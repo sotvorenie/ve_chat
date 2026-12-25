@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue'
+import {X} from "lucide-vue-next";
+import Tooltip from "@components/ui/Tooltip.vue";
 
 const props = withDefaults(
     defineProps<{
       accept?: string
       multiple?: boolean
       isDisabled?: boolean
-      showFiles?: boolean
+      showDelete?: boolean
     }>(), {
       multiple: false,
       isDisabled: false,
-      showFiles: false,
     }
 )
 
@@ -76,7 +77,27 @@ const onChange = (e: Event) => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-2 w-full">
+  <div class="relative flex flex-col gap-2 w-full">
+    <Transition name="fade">
+      <Tooltip v-if="showDelete && model !== null"
+               class="!absolute top-2 right-2"
+               position="left"
+               variant="light"
+      >
+        <template #activator>
+          <button class="flex-center size-8 rounded-full border-light bg-dark-5 hover:bg-dark-15"
+                  aria-label="Удалить"
+                  type="button"
+                  @click="model = null"
+          >
+            <X :size="20"/>
+          </button>
+        </template>
+
+        <template #default>Удалить {{multiple && Array.isArray(model) && model.length > 1 ? 'файлы' : 'файл'}}</template>
+      </Tooltip>
+    </Transition>
+
     <label :class="[
                'flex flex-col',
                 isDisabled ? 'cursor-default pointer-events-none' : 'cursor-pointer',

@@ -119,7 +119,11 @@ const uploadFile = async () => {
       <div class="flex flex-col gap-5 h-fit pb-3">
         <p class="text-lg font-semibold text-center">Загрузка документа</p>
 
-        <Upload v-model="file" accept=".pdf,.txt,.docx">
+        <Upload v-model="file"
+                accept=".pdf,.txt,.docx"
+                :is-disabled="file !== null"
+                show-delete
+        >
           <div class="flex-center aspect-[16/9] flex-col gap-4 rounded-xl border border-dashed border-white/10 bg-dark-alt px-6 py-8 text-center transition-colors hover:border-accent/30 hover:bg-dark-15">
             <div class="flex size-16 shrink-0 items-center justify-center rounded-full bg-white/5 text-light/60 transition group-hover:text-accent">
               <UploadIcon :size="32" :stroke-width="1.8" />
