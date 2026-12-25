@@ -24,6 +24,7 @@ const messageStore = useMessageStore();
 definePage({
   meta:{
     pageScroll: false,
+    requiresAuth: true,
   },
 })
 
