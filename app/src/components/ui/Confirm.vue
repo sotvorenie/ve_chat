@@ -18,7 +18,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', handleEsc))
   <Transition name="fade">
     <Teleport to="body">
       <div v-if="confirmStore.isVisible"
-           class="fixed inset-0 z-[10000] flex-center bg-dark/70 p-4 backdrop-blur-sm"
+           class="fixed inset-0 z-[100000] flex-center bg-dark/70 p-4 backdrop-blur-sm"
            @click.self="confirmStore.close"
       >
         <div class="w-full max-w-[400px] rounded-medium border border-white/5 bg-dark-15 p-5 shadow-2xl"

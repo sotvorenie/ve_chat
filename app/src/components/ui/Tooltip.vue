@@ -4,7 +4,7 @@ import {onBeforeUnmount, onMounted, ref} from "vue";
 withDefaults(
     defineProps<{
       hidden?: boolean
-      position?: 'top' | 'top-right' | 'left' | 'right' | 'bottom-right'
+      position?: 'top' | 'top-left' | 'top-right' | 'left' | 'right' | 'bottom' | 'bottom-left' | 'bottom-right'
       variant?: 'dark' | 'light'
       hasDelay?: boolean
       hasHover?: boolean

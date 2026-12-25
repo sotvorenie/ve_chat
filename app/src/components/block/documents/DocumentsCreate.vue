@@ -87,8 +87,7 @@ const uploadFile = async () => {
         }
       },
 
-      onError(err) {
-        console.log(err)
+      onError() {
         messageStore.show('Что-то пошло не так..')
         isProcessing.value = false
       },

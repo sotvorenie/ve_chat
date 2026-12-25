@@ -1,14 +1,10 @@
 <script setup lang="ts">
 import type { Document } from '@/types/document.ts'
 
-import DocumentItem from "@components/block/documents/DocumentItem.vue";
+import DocumentItem from "@components/block/documents/item/DocumentItem.vue";
 
 defineProps<{
   documents: Document[]
-}>()
-
-const emit = defineEmits<{
-  delete: [id: number]
 }>()
 </script>
 
@@ -18,7 +14,7 @@ const emit = defineEmits<{
       <li v-for="document in documents"
           :key="document.id"
       >
-        <DocumentItem :document="document" @delete="emit('delete', $event)"/>
+        <DocumentItem :document="document"/>
       </li>
     </ul>
   </section>

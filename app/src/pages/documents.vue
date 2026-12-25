@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onBeforeMount, ref} from "vue";
+import {onBeforeMount, provide, ref} from "vue";
 import {useRoute} from "vue-router";
 import {TransitionPresets, useTransition} from "@vueuse/core";
 import {definePage} from "unplugin-vue-router/runtime";
@@ -104,6 +104,18 @@ const deleteDocument = (id: number) => {
   documents.value = documents.value.filter(document => document.id !== id)
   total.value = Math.max(0, total.value - 1)
 }
+provide('onDeleteDocument', deleteDocument)
+
+const updateDocument = (id: number, name: string) => {
+  documents.value = documents.value.map(document => {
+    if (document.id !== id) return document
+    return {
+      ...document,
+      name,
+    }
+  })
+}
+provide('onUpdateDocument', updateDocument)
 
 const updateFilters = (filters: FiltersForDocuments) => {
   getDocuments(true, filters)
@@ -138,7 +150,6 @@ onBeforeMount(() => {
 
       <DocumentsList v-if="!isLoading"
                      :documents="documents"
-                     @delete="deleteDocument"
       />
     </div>
 
