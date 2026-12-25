@@ -55,7 +55,7 @@ const success = (newDocument: Document) => {
   isProcessing.value = false
 }
 
-const uploadFiles = async () => {
+const uploadFile = async () => {
   if (!file.value) return
 
   isProcessing.value = true
@@ -159,7 +159,7 @@ const uploadFiles = async () => {
         </ButtonUi>
 
         <ButtonUi :is-disabled="!saveBthIsActive"
-                  @click="uploadFiles"
+                  @click="uploadFile"
         >
           Создать
         </ButtonUi>
