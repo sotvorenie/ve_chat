@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import {inject, onBeforeMount, type Ref, ref} from "vue";
+import {inject, onBeforeMount, type Ref, ref, watch} from "vue";
 import {RouterLink} from "vue-router";
 import {Plus, Settings, Files} from "lucide-vue-next";
+import {useDebounceFn} from "@vueuse/core";
 
 import {getErrMessage, isCanceledErr} from "@/api";
 import {ChatsService} from "@api/chats/ChatsService.ts";
@@ -36,6 +37,7 @@ const isMounted = ref<boolean>(false)
 
 const getChats = async (isClear: boolean = false) => {
   if (isClear) {
+    isMounted.value = false
     chatsStore.clear()
     page.value = 1
     total.value = 0
@@ -48,6 +50,7 @@ const getChats = async (isClear: boolean = false) => {
   try {
     const response = await ChatsService.getChats({
       page: page.value,
+      search: searchName.value || undefined,
       signal,
     })
 
@@ -67,6 +70,10 @@ const getChats = async (isClear: boolean = false) => {
     }
   }
 }
+
+const debouncedSearch = useDebounceFn(() => getChats(true), 500)
+
+watch(searchName, debouncedSearch)
 
 onBeforeMount(getChats)
 </script>

@@ -9,15 +9,17 @@ export const ChatsService = {
         payload: {
             page?: number
             limit?: number
+            search?: string
             signal?: AbortSignal
         }
     ): Promise<PaginatedResponse<Chat>> {
-        const {page = 1, limit = 21, signal} = payload
+        const {page = 1, limit = 21, search, signal} = payload
 
         return apiGet(`/chats`, {
             params: {
                 page,
                 limit,
+                search,
             },
             timeout: 10000,
             signal,
