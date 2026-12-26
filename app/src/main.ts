@@ -12,4 +12,6 @@ app.use(createPinia());
 app.use(router)
 app.use(autoAnimatePlugin);
 
+await router.isReady()
+
 app.mount("#app");
